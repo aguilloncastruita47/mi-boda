@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Control de Rondines QR</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    #reader {
+      width: 300px;
+      margin: auto;
+    }
+
+    .info {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      padding: 10px;
+      margin: 10px;
+      width: 200px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    table {
+      margin-top: 20px;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    th {
+      background: #007BFF;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Control de Rondines con QR</h1>
+
+  <div>
+    <input type="text" id="guardia" placeholder="Nombre del guardia">
+    <button onclick="iniciarScanner()">Iniciar Escaneo</button>
+  </div>
+
+  <div id="reader"></div>
+
+  <div class="info">
+    <h3>Registros de Rondines</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Guardia</th>
+          <th>Punto (QR)</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+        </tr>
+      </thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+
+<script>
+let scanner;
+
+function iniciarScanner() {
+  const nombreGuardia = document.getElementById("guardia").value;
+  
+  if (!nombreGuardia) {
+    alert("Ingresa el nombre del guardia");
+    return;
+  }
+
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+    {
+      fps: 10,
+      qrbox: 250
+    },
+    (decodedText) => {
+      registrarRondin(nombreGuardia, decodedText);
+    },
+    (error) => {
+      console.warn(error);
+    }
+  );
+}
+
+function registrarRondin(guardia, punto) {
+  const fecha = new Date();
+  
+  const fila = `
+    <tr>
+      <td>${guardia}</td>
+      <td>${punto}</td>
+      <td>${fecha.toLocaleDateString()}</td>
+      <td>${fecha.toLocaleTimeString()}</td>
+    </tr>
+  `;
+
+  document.getElementById("tabla").innerHTML += fila;
+}
+</script>
+
+</body>
+</html>
